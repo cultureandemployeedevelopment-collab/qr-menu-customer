@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Menyu - Restoran Menüsü</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: #0f0f0f; color: #fff; overflow-x: hidden; }
+        .header { background: rgba(15, 15, 15, 0.95); backdrop-filter: blur(10px); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .logo { font-size: 1.5rem; font-weight: 700; color: #fff; text-decoration: none; }
+        .logo-icon { display: inline-block; width: 2rem; height: 2rem; background: linear-gradient(135deg, #22a77d 0%, #1a8a6a 100%); border-radius: 0.5rem; margin-right: 0.5rem; vertical-align: middle; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; }
+        .header-right { display: flex; gap: 1.5rem; align-items: center; }
+        .lang-select { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; padding: 0.5rem 1rem; border-radius: 0.5rem; cursor: pointer; font-size: 0.9rem; }
+        .lang-select:hover { background: rgba(255, 255, 255, 0.15); }
+        .cart-btn { background: linear-gradient(135deg, #22a77d 0%, #1a8a6a 100%); color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 0.5rem; cursor: pointer; font-weight: 600; position: relative; }
+        .cart-badge { position: absolute; top: -8px; right: -8px; background: #ef4444; color: #fff; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; }
+        
+        .hero { background: linear-gradient(135deg, rgba(34, 167, 125, 0.2) 0%, rgba(26, 138, 106, 0.1) 100%); padding: 4rem 2rem; text-align: center; border-bottom: 1px solid rgba(34, 167, 125, 0.2); }
+        .hero h1 { font-family: 'Playfair Display', serif; font-size: 3rem; margin-bottom: 0.5rem; color: #fff; }
+        .hero p { font-size: 1.1rem; color: rgba(255, 255, 255, 0.7); margin-bottom: 1rem; }
+        .hero-info { display: flex; justify-content: center; gap: 2rem; margin-top: 1.5rem; flex-wrap: wrap; }
+        .info-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: rgba(255, 255, 255, 0.8); }
+        
+        .search-section { padding: 2rem; background: rgba(34, 167, 125, 0.05); border-bottom: 1px solid rgba(34, 167, 125, 0.2); }
+        .search-container { max-width: 1400px; margin: 0 auto; position: relative; }
+        #aiSearch { width: 100%; padding: 1rem 1.5rem; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(34, 167, 125, 0.3); border-radius: 0.75rem; color: #fff; font-size: 1rem; font-family: 'DM Sans', sans-serif; }
+        #aiSearch::placeholder { color: rgba(255, 255, 255, 0.5); }
+        #searchResults { position: absolute; top: 100%; left: 0; right: 0; background: rgba(15, 15, 15, 0.95); border: 1px solid rgba(34, 167, 125, 0.3); border-top: none; border-radius: 0 0 0.75rem 0.75rem; max-height: 300px; overflow-y: auto; z-index: 100; display: none; margin-top: -1px; }
+        .search-item { padding: 0.75rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); cursor: pointer; transition: background 0.2s; }
+        .search-item:hover { background: rgba(34, 167, 125, 0.1); }
+        .search-item-name { font-weight: 600; color: #fff; }
+        .search-item-meta { font-size: 0.8rem; color: rgba(255, 255, 255, 0.6); }
+        
+        .container { display: grid; grid-template-columns: 250px 1fr; gap: 2rem; padding: 2rem; max-width: 1400px; margin: 0 auto; }
+        .sidebar { position: sticky; top: 80px; height: fit-content; max-height: calc(100vh - 100px); overflow-y: auto; }
+        .category-list { display: flex; flex-direction: column; gap: 0.5rem; }
+        .category-btn { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.8); padding: 1rem; border-radius: 0.5rem; cursor: pointer; text-align: left; transition: all 0.3s ease; font-size: 0.95rem; font-weight: 500; }
+        .category-btn:hover { background: rgba(34, 167, 125, 0.1); border-color: rgba(34, 167, 125, 0.3); color: #fff; }
+        .category-btn.active { background: linear-gradient(135deg, #22a77d 0%, #1a8a6a 100%); border-color: #22a77d; color: #fff; }
+        .content { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+        .product-card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 1rem; overflow: hidden; transition: all 0.3s ease; cursor: pointer; display: flex; flex-direction: column; }
+        .product-card:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(34, 167, 125, 0.5); transform: translateY(-4px); }
+        .product-image { width: 100%; height: 200px; background: linear-gradient(135deg, rgba(34, 167, 125, 0.2) 0%, rgba(26, 138, 106, 0.1) 100%); display: flex; align-items: center; justify-content: center; font-size: 3rem; position: relative; overflow: hidden; }
+        .product-image img { width: 100%; height: 100%; object-fit: cover; }
+        .product-badge { position: absolute; top: 0.5rem; left: 0.5rem; background: rgba(34, 167, 125, 0.9); color: #fff; padding: 0.25rem 0.75rem; border-radius: 2rem; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+        .product-badge.popular { background: rgba(251, 146, 60, 0.9); }
+        .product-badge.new { background: rgba(34, 197, 94, 0.9); }
+        .product-badge.special { background: rgba(239, 68, 68, 0.9); }
+        .product-info { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; }
+        .product-name { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; color: #fff; }
+        .product-description { font-size: 0.85rem; color: rgba(255, 255, 255, 0.6); margin-bottom: 1rem; flex: 1; }
+        .product-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: rgba(255, 255, 255, 0.5); margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .product-price { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .price { font-size: 1.5rem; font-weight: 700; color: #22a77d; }
+        .original-price { font-size: 0.9rem; color: rgba(255, 255, 255, 0.4); text-decoration: line-through; }
+        .add-btn { background: linear-gradient(135deg, #22a77d 0%, #1a8a6a 100%); color: #fff; border: none; padding: 0.75rem 1rem; border-radius: 0.5rem; cursor: pointer; font-weight: 600; transition: all 0.3s ease; width: 100%; }
+        .add-btn:hover { transform: scale(1.02); box-shadow: 0 8px 16px rgba(34, 167, 125, 0.3); }
+        
+        /* Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.7); z-index: 2000; align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: #1a1a1a; border-radius: 1rem; padding: 2rem; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 1rem; }
+        .modal-header h2 { font-size: 1.5rem; }
+        .close-btn { background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
+        .cart-item { display: flex; gap: 1rem; padding: 1rem; background: rgba(255, 255, 255, 0.05); border-radius: 0.5rem; margin-bottom: 1rem; }
+        .cart-item-info { flex: 1; }
+        .cart-item-name { font-weight: 600; margin-bottom: 0.5rem; }
+        .cart-item-price { color: #22a77d; font-weight: 700; }
+        .quantity-control { display: flex; gap: 0.5rem; align-items: center; }
+        .quantity-btn { background: rgba(34, 167, 125, 0.2); border: 1px solid rgba(34, 167, 125, 0.5); color: #fff; width: 30px; height: 30px; border-radius: 0.25rem; cursor: pointer; }
+        .quantity-btn:hover { background: rgba(34, 167, 125, 0.3); }
+        .remove-btn { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; padding: 0.25rem 0.75rem; border-radius: 0.25rem; cursor: pointer; font-size: 0.8rem; }
+        .cart-total { display: flex; justify-content: space-between; padding: 1rem; background: rgba(34, 167, 125, 0.1); border-radius: 0.5rem; font-size: 1.2rem; font-weight: 700; margin: 1rem 0; }
+        .checkout-btn { background: linear-gradient(135deg, #22a77d 0%, #1a8a6a 100%); color: #fff; border: none; padding: 1rem; border-radius: 0.5rem; cursor: pointer; font-weight: 600; width: 100%; font-size: 1rem; }
+        .checkout-btn:hover { transform: scale(1.02); }
+        
+        /* Order Form */
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+        .form-group input, .form-group textarea { width: 100%; padding: 0.75rem; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.5rem; color: #fff; font-family: 'DM Sans', sans-serif; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: rgba(34, 167, 125, 0.5); background: rgba(255, 255, 255, 0.08); }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        
+        .footer { background: rgba(15, 15, 15, 0.95); border-top: 1px solid rgba(255, 255, 255, 0.1); padding: 3rem 2rem; margin-top: 3rem; }
+        .footer-content { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; }
+        .footer-section h3 { font-size: 1rem; margin-bottom: 1rem; color: #fff; }
+        .footer-section p { font-size: 0.9rem; color: rgba(255, 255, 255, 0.6); line-height: 1.6; }
+        .footer-section a { color: #22a77d; text-decoration: none; transition: color 0.3s ease; }
+        .footer-section a:hover { color: #1a8a6a; }
+        .footer-bottom { text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.85rem; color: rgba(255, 255, 255, 0.5); }
+        .loading { text-align: center; padding: 2rem; color: rgba(255, 255, 255, 0.6); }
+        .error { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); color: #fca5a5; padding: 1rem; border-radius: 0.5rem; margin: 1rem; }
+        .success { background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); color: #86efac; padding: 1rem; border-radius: 0.5rem; margin: 1rem; }
+        @media (max-width: 768px) {
+            .container { grid-template-columns: 1fr; }
+            .sidebar { position: static; max-height: none; }
+            .category-list { flex-direction: row; overflow-x: auto; gap: 0.5rem; margin-bottom: 1rem; }
+            .category-btn { white-space: nowrap; flex-shrink: 0; }
+            .content { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+            .hero h1 { font-size: 2rem; }
+            .hero-info { flex-direction: column; gap: 1rem; }
+            .modal-content { width: 95%; }
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); }
+        ::-webkit-scrollbar-thumb { background: rgba(34, 167, 125, 0.5); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(34, 167, 125, 0.8); }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="/" class="logo"><span class="logo-icon">🍽️</span>QR Menyu</a>
+        <div class="header-right">
+            <select class="lang-select" id="langSelect">
+                <option value="az">Azərbaycanca</option>
+                <option value="en">English</option>
+                <option value="ru">Русский</option>
+            </select>
+            <button class="cart-btn" onclick="openCart()">
+                🛒 Səbət
+                <span class="cart-badge" id="cartBadge" style="display: none;">0</span>
+            </button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1 id="restaurantName">Restoran Adı</h1>
+        <p id="restaurantDesc">Leziz yeməkləri kəşf edin</p>
+        <div class="hero-info">
+            <div class="info-item"><span>⏰</span><span id="workingHours">07:00 - 24:00</span></div>
+            <div class="info-item"><span>📍</span><span id="location">Ünvan</span></div>
+        </div>
+    </section>
+
+    <section class="search-section">
+        <div class="search-container">
+            <input type="text" id="aiSearch" placeholder="🤖 AI ilə axtar... (məs: ləzzətli toyuq, sağlam salat, qırmızı şərab)">
+            <div id="searchResults"></div>
+        </div>
+    </section>
+
+    <div class="container">
+        <aside class="sidebar">
+            <div class="category-list" id="categoryList">
+                <div class="loading">Kateqoriyalar yüklənir...</div>
+            </div>
+        </aside>
+        <main class="content" id="productList">
+            <div class="loading">Məhsullar yüklənir...</div>
+        </main>
+    </div>
+
+    <!-- Cart Modal -->
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🛒 Səbət</h2>
+                <button class="close-btn" onclick="closeCart()">✕</button>
+            </div>
+            <div id="cartItems"></div>
+            <div class="cart-total">
+                <span>Cəmi:</span>
+                <span id="cartTotal">0 ₼</span>
+            </div>
+            <button class="checkout-btn" onclick="proceedToCheckout()">Sifariş Tamamla</button>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal" id="checkoutModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📋 Sifariş Formu</h2>
+                <button class="close-btn" onclick="closeCheckout()">✕</button>
+            </div>
+            <form id="orderForm" onsubmit="submitOrder(event)">
+                <div class="form-group">
+                    <label>Adınız *</label>
+                    <input type="text" id="customerName" required>
+                </div>
+                <div class="form-group">
+                    <label>Telefon *</label>
+                    <input type="tel" id="customerPhone" required>
+                </div>
+                <div class="form-group">
+                    <label>Masa Nömrəsi (opsional)</label>
+                    <input type="text" id="tableNumber">
+                </div>
+                <div class="form-group">
+                    <label>Xüsusi Tələblər</label>
+                    <textarea id="specialRequests" placeholder="Məsələn: Acı istəmirim, ən tez hazırla..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Sifariş Tipi *</label>
+                    <select id="orderType" required style="width: 100%; padding: 0.75rem; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.5rem; color: #fff;">
+                        <option value="">Seçin</option>
+                        <option value="dine-in">Restorana Gəl (Dine-in)</option>
+                        <option value="takeaway">Götür (Takeaway)</option>
+                        <option value="delivery">Çatdır (Delivery)</option>
+                    </select>
+                </div>
+                <button type="submit" class="checkout-btn">Sifariş Göndər</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Saatlar</h3>
+                <p id="footerHours">Pazartesi - Pazar<br>07:00 - 24:00</p>
+            </div>
+            <div class="footer-section">
+                <h3>Ünvan</h3>
+                <p id="footerAddress">Ünvan məlumatı</p>
+            </div>
+            <div class="footer-section">
+                <h3>Əlaqə</h3>
+                <p id="footerPhone">Telefon: <a href="tel:+994">+994</a></p>
+            </div>
+            <div class="footer-section">
+                <h3>Sosial Şəbəkələr</h3>
+                <p><a href="#" target="_blank">Facebook</a> | <a href="#" target="_blank">Instagram</a></p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 QR Menyu Sistemi. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script>
+        const API_URL = 'https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec';
+        const LANGUAGE_MAP = { az: 'Az', en: 'En', ru: 'Ru' };
+        let currentLang = 'az';
+        let allProducts = [];
+        let allCategories = [];
+        let cart = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            currentLang = localStorage.getItem('lang') || 'az';
+            document.getElementById('langSelect').value = currentLang;
+            cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            updateCartBadge();
+            loadData();
+        });
+
+        document.getElementById('langSelect').addEventListener('change', (e) => {
+            currentLang = e.target.value;
+            localStorage.setItem('lang', currentLang);
+            renderProducts();
+        });
+
+        async function loadData() {
+            try {
+                const [categories, items, settings] = await Promise.all([
+                    fetchAPI('getCategories'),
+                    fetchAPI('getMenuItems'),
+                    fetchAPI('getSettings')
+                ]);
+                if (categories.success) allCategories = categories.data;
+                if (items.success) allProducts = items.data;
+                if (settings.success) updateSettings(settings.data);
+                renderCategories();
+                renderProducts();
+            } catch (error) {
+                console.error('Məlumat yüklənmədi:', error);
+                document.getElementById('productList').innerHTML = '<div class="error">Məlumatlar yükləmə zamanı xəta baş verdi.</div>';
+            }
+        }
+
+        async function fetchAPI(action, params = {}) {
+            try {
+                const url = new URL(API_URL);
+                url.searchParams.append('action', action);
+                Object.entries(params).forEach(([key, value]) => {
+                    url.searchParams.append(key, JSON.stringify(value));
+                });
+                const response = await fetch(url);
+                return await response.json();
+            } catch (error) {
+                console.error('API Xətası:', error);
+                return { success: false, error: error.message };
+            }
+        }
+
+        function updateSettings(settings) {
+            const settingsMap = {};
+            settings.forEach(s => settingsMap[s.key] = s.value);
+            document.getElementById('restaurantName').textContent = settingsMap.restaurant_name || 'Restoran';
+            document.getElementById('workingHours').textContent = settingsMap.working_hours || '07:00 - 24:00';
+            document.getElementById('location').textContent = settingsMap.location || 'Ünvan';
+            document.getElementById('footerAddress').textContent = settingsMap.location || 'Ünvan məlumatı';
+            document.getElementById('footerPhone').innerHTML = `Telefon: <a href="tel:${settingsMap.phone || '+994'}">${settingsMap.phone || '+994'}</a>`;
+        }
+
+        function renderCategories() {
+            const categoryList = document.getElementById('categoryList');
+            categoryList.innerHTML = allCategories.map((cat, idx) => `
+                <button class="category-btn ${idx === 0 ? 'active' : ''}" onclick="filterByCategory('${cat.id}', this)">
+                    ${cat['name' + LANGUAGE_MAP[currentLang]] || cat.nameAz}
+                </button>
+            `).join('');
+        }
+
+        function filterByCategory(categoryId, element) {
+            document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+            renderProducts(categoryId);
+        }
+
+        function getProductName(product) {
+            const key = 'name' + LANGUAGE_MAP[currentLang];
+            return product[key] || product.nameAz;
+        }
+
+        function getProductDescription(product) {
+            const key = 'description' + LANGUAGE_MAP[currentLang];
+            return product[key] || product.descriptionAz || '';
+        }
+
+        function renderProducts(categoryId = null) {
+            let filtered = allProducts;
+            if (categoryId) filtered = filtered.filter(p => p.categoryId === categoryId);
+            filtered = filtered.filter(p => p.isAvailable).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+            const productList = document.getElementById('productList');
+            if (filtered.length === 0) {
+                productList.innerHTML = '<div class="loading">Məhsul tapılmadı</div>';
+                return;
+            }
+            productList.innerHTML = filtered.map(product => `
+                <div class="product-card" data-product-id="${product.id}">
+                    <div class="product-image">
+                        ${product.imageUrl ? `<img src="${product.imageUrl}" alt="${getProductName(product)}">` : '🍽️'}
+                        ${product.isPopular ? '<span class="product-badge popular">⭐ Populyar</span>' : ''}
+                        ${product.isNew ? '<span class="product-badge new">✨ Yeni</span>' : ''}
+                        ${product.discountPrice ? '<span class="product-badge special">🔥 Endirim</span>' : ''}
+                    </div>
+                    <div class="product-info">
+                        <div class="product-name">${getProductName(product)}</div>
+                        <div class="product-description">${getProductDescription(product)}</div>
+                        <div class="product-meta">
+                            <span>${product.preparationTime || '5'} dəq</span>
+                            <span>${product.ingredients || 'Tərkibi'}</span>
+                        </div>
+                        <div class="product-price">
+                            <div>
+                                <div class="price">${product.discountPrice || product.price} ₼</div>
+                                ${product.discountPrice ? `<div class="original-price">${product.price} ₼</div>` : ''}
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addToCart('${product.id}')">Səbətə Əlavə Et</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // CART FUNCTIONS
+        function addToCart(productId) {
+            const product = allProducts.find(p => p.id === productId);
+            if (product) {
+                const existingItem = cart.find(item => item.id === productId);
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({
+                        id: productId,
+                        name: getProductName(product),
+                        price: product.discountPrice || product.price,
+                        quantity: 1
+                    });
+                }
+                localStorage.setItem('cart', JSON.stringify(cart));
+                updateCartBadge();
+                alert(`${getProductName(product)} səbətə əlavə edildi!`);
+            }
+        }
+
+        function updateCartBadge() {
+            const badge = document.getElementById('cartBadge');
+            const total = cart.reduce((sum, item) => sum + item.quantity, 0);
+            if (total > 0) {
+                badge.textContent = total;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        function openCart() {
+            const cartItems = document.getElementById('cartItems');
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p style="text-align: center; color: rgba(255, 255, 255, 0.6);">Səbət boşdur</p>';
+            } else {
+                cartItems.innerHTML = cart.map((item, idx) => `
+                    <div class="cart-item">
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-price">${item.price} ₼</div>
+                        </div>
+                        <div class="quantity-control">
+                            <button class="quantity-btn" onclick="updateQuantity(${idx}, -1)">−</button>
+                            <span style="min-width: 30px; text-align: center;">${item.quantity}</span>
+                            <button class="quantity-btn" onclick="updateQuantity(${idx}, 1)">+</button>
+                        </div>
+                        <button class="remove-btn" onclick="removeFromCart(${idx})">Sil</button>
+                    </div>
+                `).join('');
+            }
+            updateCartTotal();
+            document.getElementById('cartModal').classList.add('active');
+        }
+
+        function closeCart() {
+            document.getElementById('cartModal').classList.remove('active');
+        }
+
+        function updateQuantity(idx, change) {
+            cart[idx].quantity += change;
+            if (cart[idx].quantity <= 0) {
+                cart.splice(idx, 1);
+            }
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartBadge();
+            openCart();
+        }
+
+        function removeFromCart(idx) {
+            cart.splice(idx, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartBadge();
+            openCart();
+        }
+
+        function updateCartTotal() {
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('cartTotal').textContent = total + ' ₼';
+        }
+
+        function proceedToCheckout() {
+            if (cart.length === 0) {
+                alert('Səbət boşdur!');
+                return;
+            }
+            closeCart();
+            document.getElementById('checkoutModal').classList.add('active');
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkoutModal').classList.remove('active');
+        }
+
+        async function submitOrder(event) {
+            event.preventDefault();
+            
+            const customerName = document.getElementById('customerName').value;
+            const customerPhone = document.getElementById('customerPhone').value;
+            const tableNumber = document.getElementById('tableNumber').value;
+            const orderType = document.getElementById('orderType').value;
+            const specialRequests = document.getElementById('specialRequests').value;
+
+            if (!customerName || !customerPhone || !orderType) {
+                alert('Zəhmət olmasa bütün məcburi sahələri doldurun!');
+                return;
+            }
+
+            const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            const orderData = {
+                customerName,
+                customerPhone,
+                tableNumber,
+                orderType,
+                specialRequests,
+                items: cart,
+                totalAmount,
+                orderStatus: 'Yeni',
+                paymentStatus: 'Gözləmə'
+            };
+
+            try {
+                const result = await fetchAPI('createOrder', orderData);
+                if (result.success) {
+                    alert('Sifariş uğurla göndərildi! Sifariş ID: ' + result.orderId);
+                    cart = [];
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    updateCartBadge();
+                    closeCheckout();
+                    document.getElementById('orderForm').reset();
+                } else {
+                    alert('Sifariş göndərilmədi: ' + result.error);
+                }
+            } catch (error) {
+                alert('Xəta: ' + error.message);
+            }
+        }
+
+        // AI SEARCH
+        const aiSearchInput = document.getElementById('aiSearch');
+        const searchResults = document.getElementById('searchResults');
+        let searchTimeout;
+
+        aiSearchInput.addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            const query = e.target.value.trim().toLowerCase();
+            if (query.length < 2) {
+                searchResults.style.display = 'none';
+                return;
+            }
+            searchTimeout = setTimeout(() => {
+                const results = aiSearch(query);
+                if (results.length > 0) {
+                    searchResults.innerHTML = results.map(product => `
+                        <div class="search-item" onclick="selectSearchResult('${product.id}')">
+                            <div class="search-item-name">${getProductName(product)}</div>
+                            <div class="search-item-meta">${product.discountPrice || product.price} ₼ • ${product.preparationTime || '5'} dəq</div>
+                        </div>
+                    `).join('');
+                    searchResults.style.display = 'block';
+                } else {
+                    searchResults.innerHTML = '<div style="padding: 1rem; color: rgba(255, 255, 255, 0.5); text-align: center;">Nəticə tapılmadı</div>';
+                    searchResults.style.display = 'block';
+                }
+            }, 300);
+        });
+
+        function aiSearch(query) {
+            const keywords = query.split(' ').filter(k => k.length > 0);
+            return allProducts
+                .filter(product => {
+                    const name = getProductName(product).toLowerCase();
+                    const desc = getProductDescription(product).toLowerCase();
+                    const ingredients = (product.ingredients || '').toLowerCase();
+                    const fullText = `${name} ${desc} ${ingredients}`;
+                    if (keywords.some(k => fullText.includes(k))) return true;
+                    return keywords.filter(k => fullText.includes(k)).length >= Math.ceil(keywords.length / 2);
+                })
+                .filter(p => p.isAvailable)
+                .sort((a, b) => {
+                    const aName = getProductName(a).toLowerCase();
+                    const bName = getProductName(b).toLowerCase();
+                    const aMatch = keywords.filter(k => aName.includes(k)).length;
+                    const bMatch = keywords.filter(k => bName.includes(k)).length;
+                    return bMatch - aMatch;
+                })
+                .slice(0, 8);
+        }
+
+        function selectSearchResult(productId) {
+            const product = allProducts.find(p => p.id === productId);
+            if (product) {
+                aiSearchInput.value = getProductName(product);
+                searchResults.style.display = 'none';
+                setTimeout(() => {
+                    const card = document.querySelector(`[data-product-id="${productId}"]`);
+                    if (card) {
+                        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        card.style.boxShadow = '0 0 20px rgba(34, 167, 125, 0.5)';
+                        setTimeout(() => card.style.boxShadow = '', 2000);
+                    }
+                }, 100);
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!aiSearchInput.contains(e.target) && !searchResults.contains(e.target)) {
+                searchResults.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
